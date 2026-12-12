@@ -1,0 +1,57 @@
+UpdateCTestConfiguration  from :/home/dara/Workplace/Projects/Rust/shapelib-rs/build/DartConfiguration.tcl
+Test project /home/dara/Workplace/Projects/Rust/shapelib-rs/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 8
+    Start 8: shp_bench
+
+8: Test command: /home/dara/Workplace/Projects/Rust/shapelib-rs/build/tests/shp_bench
+8: Working Directory: /home/dara/Workplace/Projects/Rust/shapelib-rs/tests
+8: Test timeout computed to be: 10000000
+8: 2026-12-12T18:19:01+01:00
+8: Running /home/dara/Workplace/Projects/Rust/shapelib-rs/build/tests/shp_bench
+8: Run on (4 X 2000 MHz CPU s)
+8: CPU Caches:
+8:   L1 Data 16 KiB (x4)
+8:   L1 Instruction 64 KiB (x2)
+8:   L2 Unified 2048 KiB (x2)
+8: Load Average: 1.36, 3.11, 2.53
+8: ***WARNING*** CPU scaling is enabled, the benchmark real time measurements may be noisy and will incur extra overhead.
+8: ***WARNING*** Library was built as DEBUG. Timings may be affected.
+8: -------------------------------------------------------------------------------------------------
+8: Benchmark                                       Time             CPU   Iterations UserCounters...
+8: -------------------------------------------------------------------------------------------------
+8: Benchmark_ReadAll/fastMode:0/fileId:0        5.08 us         5.06 us       143352 items_per_second=1.58098M/s
+8: Benchmark_ReadAll/fastMode:1/fileId:0        4.16 us         4.15 us       170016 items_per_second=1.92907M/s
+8: Benchmark_ReadAll/fastMode:0/fileId:1         179 us          179 us         4008 items_per_second=1.12476M/s
+8: Benchmark_ReadAll/fastMode:1/fileId:1         151 us          150 us         4680 items_per_second=1.33811M/s
+8: Benchmark_ReadAll/fastMode:0/fileId:2         162 us          162 us         4550 items_per_second=754.633k/s
+8: Benchmark_ReadAll/fastMode:1/fileId:2         131 us          130 us         5361 items_per_second=935.024k/s
+8: Benchmark_ReadAll/fastMode:0/fileId:3        21.4 us         21.3 us        32774 items_per_second=187.834k/s
+8: Benchmark_ReadAll/fastMode:1/fileId:3        17.1 us         17.1 us        40778 items_per_second=234.506k/s
+8: Benchmark_ReadAll/fastMode:0/fileId:4         202 us          202 us         3484 items_per_second=614.695k/s
+8: Benchmark_ReadAll/fastMode:1/fileId:4         164 us          163 us         4303 items_per_second=761.024k/s
+8: Benchmark_ReadAll/fastMode:0/fileId:5         513 us          511 us         1367 items_per_second=1.59514M/s
+8: Benchmark_ReadAll/fastMode:1/fileId:5         433 us          431 us         1567 items_per_second=1.88879M/s
+8: Benchmark_ReadAll/fastMode:0/fileId:6        1579 us         1571 us          475 items_per_second=301.064k/s
+8: Benchmark_ReadAll/fastMode:1/fileId:6        1242 us         1238 us          571 items_per_second=382.088k/s
+8: Benchmark_ReadAll/fastMode:0/fileId:7        1.53 us         1.52 us       449667 items_per_second=658.186k/s
+8: Benchmark_ReadAll/fastMode:1/fileId:7        1.32 us         1.32 us       539327 items_per_second=759.154k/s
+8: Benchmark_ReadAll/fastMode:0/fileId:8       0.672 us        0.670 us      1044259 items_per_second=1.49216M/s
+8: Benchmark_ReadAll/fastMode:1/fileId:8       0.609 us        0.607 us      1133739 items_per_second=1.64653M/s
+8: Benchmark_ReadAll/fastMode:0/fileId:9         435 us          433 us         1602 items_per_second=1.06137M/s
+8: Benchmark_ReadAll/fastMode:1/fileId:9         559 us          418 us         1933 items_per_second=1.10132M/s
+8: Benchmark_ReadAll/fastMode:0/fileId:10        629 us          626 us         1138 items_per_second=757.188k/s
+8: Benchmark_ReadAll/fastMode:1/fileId:10        511 us          509 us         1420 items_per_second=930.723k/s
+1/1 Test #8: shp_bench ........................   Passed   21.34 sec
+
+The following tests passed:
+	shp_bench
+
+100% tests passed out of 1
+
+Total Test time (real) =  21.34 sec

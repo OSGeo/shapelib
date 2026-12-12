@@ -1,0 +1,18 @@
+[package]
+name = "shapelib-ffi"
+description = "C ABI layer: exposes Rust ports of shapelib functions to C."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["staticlib", "rlib"] # .a for the C build, rlib for Rust tests
+
+[dependencies]
+shapelib-core.workspace = true
+
+[lints]
+workspace = true

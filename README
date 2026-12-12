@@ -1,25 +1,46 @@
+# shapelib-rs
 
-Building on Unix
-----------------
+## Rust migration (learning fork)
 
-1) run ./configure to generate build scripts
-   Note: type ./configure --help for a list of fine-tuning options
+This is a fork of [OSGeo/shapelib](https://github.com/OSGeo/shapelib), the C library for reading and writing ESRI Shapefiles (`.shp`, `.shx`) and dBASE files (`.dbf`).
 
-2) type "make"
+**Goal:** Migrate shapelib's read path from C to Rust, one module at a time, while the public C API in `shapefil.h` stays the same and the existing C test suite keeps passing. This is a learning project. It follows chapter 3 of the [C to Rust Migration Book](https://mainmatter.com/c-to-rust-migration-book/course/) by Mainmatter. It isn't meant to replace upstream shapelib, and no changes are sent upstream.
 
-3) type "make check" to perform self-tests
+**Scope:** `safileio`, the DBF read functions, the SHP read functions and the `shptree` spatial index. Write support and `sbnsearch` are out of scope.
 
-4) type "make install" to install
+### Status
 
+| Module | Status |
+|---|---|
+| Rust workspace, lints, CI | Done |
+| `safileio.c` | Not started |
+| DBF read (`dbfopen.c`) | Not started |
+| SHP read (`shpopen.c`) | Not started |
+| Spatial index (`shptree.c`) | Not started |
 
-Building on Windows
--------------------
+### Layout
 
-If you have run the VC++ VCVARS32.BAT, you should be able to type the
-following in a command window to build the code and executables:
+- `*.c`, `*.h`, `CMakeLists.txt`, `tests/`: the original C code and tests
+- `crates/shapelib-core`: pure Rust logic, no `unsafe`
+- `crates/shapelib-ffi`: the C ABI layer, built as a static library for the C build
+- `docs/notes/`: notes for each migration step
 
-C:>  nmake /f makefile.vc
+### Build and test
 
-Otherwise create your own VC++ project.  There aren't many files to deal with
-here!
+You need: Rust (the version is pinned in `rust-toolchain.toml`), CMake, a C/C++ compiler, and [`just`](https://github.com/casey/just). For Miri you also need nightly with the `miri` component. For the dependency check you need `cargo-deny`.
 
+```bash
+just            # runs everything CI runs: C tests, fmt, clippy, Rust tests, docs, cargo-deny
+just c-test     # build with CMake and run the C test suite
+just test       # Rust tests
+just miri       # Miri on shapelib-core (needs nightly)
+just bench-c    # C benchmark (shp_bench)
+```
+
+### License
+
+Shapelib's licenses are unchanged: the library is available under MIT or LGPL, see `LICENSE-MIT` and `LICENSE-LGPL`. The Rust code in `crates/` is licensed under MIT.
+
+---
+
+The original shapelib README is in [`README`](README).

@@ -59,3 +59,9 @@ ltsugar.m4
 ltversion.m4
 lt~obsolete.m4
 build/
+
+
+# Added by cargo
+
+/target
+/build

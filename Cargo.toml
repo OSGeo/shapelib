@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+repository = "https://github.com/tasarma/shapelib-rs"
+publish = false
+
+[workspace.dependencies]
+shapelib-core = { path = "crates/shapelib-core" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"
+unnecessary_safety_doc = "warn"
+ptr_as_ptr = "warn"
+ptr_cast_constness = "warn"
+cast_ptr_alignment = "warn"
+transmute_ptr_to_ptr = "warn"
+borrow_as_ptr = "warn"
+unwrap_used = "warn"
+panic = "warn"
+
+[profile.release]
+debug = true # symbols for gdb/lldb and profiling
