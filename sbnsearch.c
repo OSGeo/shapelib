@@ -240,8 +240,9 @@ SBNSearchHandle SBNOpenDiskTree(const char *pszSBNFilename,
     {
         char szErrorMsg[64];
         snprintf(szErrorMsg, sizeof(szErrorMsg),
-                 "Invalid node descriptor size in .sbn : %d",
-                 nNodeDescSize * STATIC_CAST(int, sizeof(uint16_t)));
+                 "Invalid node descriptor size in .sbn : %lld",
+                 STATIC_CAST(long long, nNodeDescSize) *
+                     STATIC_CAST(long long, sizeof(uint16_t)));
         hSBN->sHooks.Error(szErrorMsg);
         SBNCloseDiskTree(hSBN);
         return SHPLIB_NULLPTR;
