@@ -175,7 +175,9 @@ SBNSearchHandle SBNOpenDiskTree(const char *pszSBNFilename,
     memcpy(&hSBN->dfMaxY, abyHeader + 56, 8);
 #endif
 
-    if (hSBN->dfMinX > hSBN->dfMaxX || hSBN->dfMinY > hSBN->dfMaxY)
+    if (!isfinite(hSBN->dfMinX) || !isfinite(hSBN->dfMinY) ||
+        !isfinite(hSBN->dfMaxX) || !isfinite(hSBN->dfMaxY) ||
+        hSBN->dfMinX > hSBN->dfMaxX || hSBN->dfMinY > hSBN->dfMaxY)
     {
         hSBN->sHooks.Error("Invalid extent in .sbn file.");
         SBNCloseDiskTree(hSBN);
@@ -865,11 +867,15 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
     const double dfMaxX = padfBoundsMax[0];
     const double dfMaxY = padfBoundsMax[1];
 
+    if (!isfinite(dfMinX) || !isfinite(dfMinY) || !isfinite(dfMaxX) ||
+        !isfinite(dfMaxY))
+        return SHPLIB_NULLPTR;
+
     if (dfMinX > dfMaxX || dfMinY > dfMaxY)
         return SHPLIB_NULLPTR;
 
-    if (dfMaxX < hSBN->dfMinX || dfMaxY < hSBN->dfMinY ||
-        dfMinX > hSBN->dfMaxX || dfMinY > hSBN->dfMaxY)
+    if (!(dfMaxX >= hSBN->dfMinX) || !(dfMaxY >= hSBN->dfMinY) ||
+        !(dfMinX <= hSBN->dfMaxX) || !(dfMinY <= hSBN->dfMaxY))
         return SHPLIB_NULLPTR;
 
     /* -------------------------------------------------------------------- */
@@ -882,7 +888,7 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
     int bMaxX;
     int bMinY;
     int bMaxY;
-    if (dfDiskXExtent == 0.0)
+    if (dfDiskXExtent == 0.0 || !isfinite(dfDiskXExtent))
     {
         bMinX = 0;
         bMaxX = 255;
@@ -893,8 +899,12 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
             bMinX = 0;
         else
         {
-            const double dfMinX_255 =
+            double dfMinX_255 =
                 (dfMinX - hSBN->dfMinX) / dfDiskXExtent * 255.0;
+            if (!(dfMinX_255 > 0.0))
+                dfMinX_255 = 0.0;
+            else if (dfMinX_255 > 255.0)
+                dfMinX_255 = 255.0;
             bMinX = STATIC_CAST(int, floor(dfMinX_255 - 0.005));
             if (bMinX < 0)
                 bMinX = 0;
@@ -904,15 +914,19 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
             bMaxX = 255;
         else
         {
-            const double dfMaxX_255 =
+            double dfMaxX_255 =
                 (dfMaxX - hSBN->dfMinX) / dfDiskXExtent * 255.0;
+            if (!(dfMaxX_255 > 0.0))
+                dfMaxX_255 = 0.0;
+            else if (dfMaxX_255 > 255.0)
+                dfMaxX_255 = 255.0;
             bMaxX = STATIC_CAST(int, ceil(dfMaxX_255 + 0.005));
             if (bMaxX > 255)
                 bMaxX = 255;
         }
     }
 
-    if (dfDiskYExtent == 0.0)
+    if (dfDiskYExtent == 0.0 || !isfinite(dfDiskYExtent))
     {
         bMinY = 0;
         bMaxY = 255;
@@ -923,8 +937,12 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
             bMinY = 0;
         else
         {
-            const double dfMinY_255 =
+            double dfMinY_255 =
                 (dfMinY - hSBN->dfMinY) / dfDiskYExtent * 255.0;
+            if (!(dfMinY_255 > 0.0))
+                dfMinY_255 = 0.0;
+            else if (dfMinY_255 > 255.0)
+                dfMinY_255 = 255.0;
             bMinY = STATIC_CAST(int, floor(dfMinY_255 - 0.005));
             if (bMinY < 0)
                 bMinY = 0;
@@ -934,8 +952,12 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
             bMaxY = 255;
         else
         {
-            const double dfMaxY_255 =
+            double dfMaxY_255 =
                 (dfMaxY - hSBN->dfMinY) / dfDiskYExtent * 255.0;
+            if (!(dfMaxY_255 > 0.0))
+                dfMaxY_255 = 0.0;
+            else if (dfMaxY_255 > 255.0)
+                dfMaxY_255 = 255.0;
             bMaxY = STATIC_CAST(int, ceil(dfMaxY_255 + 0.005));
             if (bMaxY > 255)
                 bMaxY = 255;
