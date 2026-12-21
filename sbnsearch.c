@@ -105,6 +105,15 @@ typedef struct
     int nBinStart;
 } SBNNodeIdBinStartPair;
 
+static double clamp(double dfValue, double dfMin, double dfMax)
+{
+    if (dfValue < dfMin)
+        return dfMin;
+    if (dfValue > dfMax)
+        return dfMax;
+    return dfValue;
+}
+
 /************************************************************************/
 /*                     SBNCompareNodeIdBinStartPairs()                  */
 /************************************************************************/
@@ -874,8 +883,8 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
     if (dfMinX > dfMaxX || dfMinY > dfMaxY)
         return SHPLIB_NULLPTR;
 
-    if (!(dfMaxX >= hSBN->dfMinX) || !(dfMaxY >= hSBN->dfMinY) ||
-        !(dfMinX <= hSBN->dfMaxX) || !(dfMinY <= hSBN->dfMaxY))
+    if (dfMaxX < hSBN->dfMinX || dfMaxY < hSBN->dfMinY ||
+        dfMinX > hSBN->dfMaxX || dfMinY > hSBN->dfMaxY)
         return SHPLIB_NULLPTR;
 
     /* -------------------------------------------------------------------- */
@@ -888,7 +897,7 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
     int bMaxX;
     int bMinY;
     int bMaxY;
-    if (dfDiskXExtent == 0.0 || !isfinite(dfDiskXExtent))
+    if (dfDiskXExtent == 0.0)
     {
         bMinX = 0;
         bMaxX = 255;
@@ -900,11 +909,8 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
         else
         {
             double dfMinX_255 =
-                (dfMinX - hSBN->dfMinX) / dfDiskXExtent * 255.0;
-            if (!(dfMinX_255 > 0.0))
-                dfMinX_255 = 0.0;
-            else if (dfMinX_255 > 255.0)
-                dfMinX_255 = 255.0;
+                clamp((dfMinX - hSBN->dfMinX) / dfDiskXExtent * 255.0, 0.0,
+                      255.0);
             bMinX = STATIC_CAST(int, floor(dfMinX_255 - 0.005));
             if (bMinX < 0)
                 bMinX = 0;
@@ -915,18 +921,15 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
         else
         {
             double dfMaxX_255 =
-                (dfMaxX - hSBN->dfMinX) / dfDiskXExtent * 255.0;
-            if (!(dfMaxX_255 > 0.0))
-                dfMaxX_255 = 0.0;
-            else if (dfMaxX_255 > 255.0)
-                dfMaxX_255 = 255.0;
+                clamp((dfMaxX - hSBN->dfMinX) / dfDiskXExtent * 255.0, 0.0,
+                      255.0);
             bMaxX = STATIC_CAST(int, ceil(dfMaxX_255 + 0.005));
             if (bMaxX > 255)
                 bMaxX = 255;
         }
     }
 
-    if (dfDiskYExtent == 0.0 || !isfinite(dfDiskYExtent))
+    if (dfDiskYExtent == 0.0)
     {
         bMinY = 0;
         bMaxY = 255;
@@ -938,11 +941,8 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
         else
         {
             double dfMinY_255 =
-                (dfMinY - hSBN->dfMinY) / dfDiskYExtent * 255.0;
-            if (!(dfMinY_255 > 0.0))
-                dfMinY_255 = 0.0;
-            else if (dfMinY_255 > 255.0)
-                dfMinY_255 = 255.0;
+                clamp((dfMinY - hSBN->dfMinY) / dfDiskYExtent * 255.0, 0.0,
+                      255.0);
             bMinY = STATIC_CAST(int, floor(dfMinY_255 - 0.005));
             if (bMinY < 0)
                 bMinY = 0;
@@ -953,11 +953,8 @@ int *SBNSearchDiskTree(const SBNSearchHandle hSBN, const double *padfBoundsMin,
         else
         {
             double dfMaxY_255 =
-                (dfMaxY - hSBN->dfMinY) / dfDiskYExtent * 255.0;
-            if (!(dfMaxY_255 > 0.0))
-                dfMaxY_255 = 0.0;
-            else if (dfMaxY_255 > 255.0)
-                dfMaxY_255 = 255.0;
+                clamp((dfMaxY - hSBN->dfMinY) / dfDiskYExtent * 255.0, 0.0,
+                      255.0);
             bMaxY = STATIC_CAST(int, ceil(dfMaxY_255 + 0.005));
             if (bMaxY > 255)
                 bMaxY = 255;
