@@ -424,6 +424,41 @@ TEST(DBFFieldTest, AddDuplicateField)
     fs::remove(filename);
 }
 
+TEST(DBFFieldTest, AlterFieldRecordLengthLimit)
+{
+    const auto filename =
+        fs::temp_directory_path() / GenerateUniqueFilename(".dbf");
+    auto handle = DBFCreate(filename.string().c_str());
+    ASSERT_NE(nullptr, handle);
+    // 1 + 256 * 255 + 10 = 65291 bytes per record
+    for (int i = 0; i < 256; i++)
+    {
+        const auto name = "F" + std::to_string(i);
+        ASSERT_EQ(i, DBFAddField(handle, name.c_str(), FTString, 255, 0));
+    }
+    const int last = DBFAddField(handle, "LAST", FTString, 10, 0);
+    ASSERT_EQ(256, last);
+    EXPECT_TRUE(DBFWriteStringAttribute(handle, 0, last, "data"));
+    DBFClose(handle);
+
+    handle = DBFOpen(filename.string().c_str(), "rb+");
+    ASSERT_NE(nullptr, handle);
+    // 254 is the widest that fits in 65535 bytes, 255 is one too many
+    EXPECT_FALSE(DBFAlterFieldDefn(handle, last, "LAST", 'C', 255, 0));
+    EXPECT_STREQ("data", DBFReadStringAttribute(handle, 0, last));
+    EXPECT_TRUE(DBFAlterFieldDefn(handle, last, "LAST", 'C', 254, 0));
+    DBFClose(handle);
+
+    handle = DBFOpen(filename.string().c_str(), "rb");
+    ASSERT_NE(nullptr, handle);
+    int width = 0;
+    DBFGetFieldInfo(handle, last, nullptr, &width, nullptr);
+    EXPECT_EQ(254, width);
+    EXPECT_STREQ("data", DBFReadStringAttribute(handle, 0, last));
+    DBFClose(handle);
+    fs::remove(filename);
+}
+
 }  // namespace
 
 int main(int argc, char **argv)

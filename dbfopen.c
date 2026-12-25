@@ -2219,6 +2219,17 @@ int SHPAPI_CALL DBFAlterFieldDefn(DBFHandle psDBF, int iField,
     if (nWidth > XBASE_FLD_MAX_WIDTH)
         nWidth = XBASE_FLD_MAX_WIDTH;
 
+    if (nOldRecordLength + nWidth - nOldWidth > 65535)
+    {
+        char szMessage[128];
+        snprintf(szMessage, sizeof(szMessage),
+                 "Cannot alter field %s. Record length limit reached "
+                 "(max 65535 bytes).",
+                 pszFieldName);
+        psDBF->sHooks.Error(szMessage);
+        return FALSE;
+    }
+
     char *pszRecord = STATIC_CAST(
         char *, malloc(nOldRecordLength +
                        ((nWidth > nOldWidth) ? nWidth - nOldWidth : 0)));
