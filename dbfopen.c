@@ -1788,7 +1788,7 @@ DBFHandle SHPAPI_CALL DBFCloneEmpty(const DBFHandle psDBF,
     DBFWriteHeader(newDBF);
     DBFClose(newDBF);
 
-    newDBF = DBFOpen(pszFilename, "rb+");
+    newDBF = DBFOpenLL(pszFilename, "rb+", &psDBF->sHooks);
     if (newDBF == SHPLIB_NULLPTR)
     {
         return SHPLIB_NULLPTR;

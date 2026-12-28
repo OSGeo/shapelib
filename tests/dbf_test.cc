@@ -154,6 +154,41 @@ TEST(DBFCreateTest, CloneEmptyReopenFails)
     fs::remove(clonename);
 }
 
+TEST(DBFCreateTest, CloneEmptyKeepsHooks)
+{
+    // The hooks of the source must be used to create the clone and also to
+    // open it again.
+    static int openCount;
+    openCount = 0;
+    SAHooks hooks;
+    SASetupDefaultHooks(&hooks);
+    hooks.FOpen = [](const char *name, const char *access, void *) -> SAFile
+    {
+        openCount++;
+        return reinterpret_cast<SAFile>(fopen(name, access));
+    };
+
+    const auto filename =
+        fs::temp_directory_path() / GenerateUniqueFilename(".hooks.dbf");
+    const auto filename2 =
+        fs::temp_directory_path() / GenerateUniqueFilename(".hooks2.dbf");
+    const auto handle =
+        DBFOpenLL((kTestData / "anno.dbf").string().c_str(), "rb", &hooks);
+    ASSERT_NE(nullptr, handle);
+    const auto clonedhandle = DBFCloneEmpty(handle, filename.string().c_str());
+    ASSERT_NE(nullptr, clonedhandle);
+
+    const int before = openCount;
+    const auto again = DBFCloneEmpty(clonedhandle, filename2.string().c_str());
+    ASSERT_NE(nullptr, again);
+    EXPECT_GT(openCount, before);
+    DBFClose(again);
+    DBFClose(clonedhandle);
+    DBFClose(handle);
+    fs::remove(filename);
+    fs::remove(filename2);
+}
+
 static auto WriteDate(const fs::path &filename,
                       const std::unique_ptr<const SHPDate> &date) -> auto
 {
