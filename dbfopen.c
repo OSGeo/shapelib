@@ -478,7 +478,7 @@ DBFHandle SHPAPI_CALL DBFOpenLL(const char *pszFilename, const char *pszAccess,
         }
         psDBF->sHooks.FClose(pfCPG);
     }
-    if (psDBF->pszCodePage == SHPLIB_NULLPTR && pabyBuf[29] != 0)
+    if (psDBF->pszCodePage == SHPLIB_NULLPTR && psDBF->iLanguageDriver != 0)
     {
         snprintf(REINTERPRET_CAST(char *, pabyBuf), nBufSize, "LDID/%d",
                  psDBF->iLanguageDriver);

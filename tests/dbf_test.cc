@@ -154,6 +154,28 @@ TEST(DBFCreateTest, CloneEmptyReopenFails)
     fs::remove(clonename);
 }
 
+TEST(DBFOpenTest, EmptyCpgKeepsLdid)
+{
+    const auto filename =
+        fs::temp_directory_path() / GenerateUniqueFilename(".ldid.dbf");
+    const auto handle = DBFCreateEx(filename.string().c_str(), "LDID/87");
+    ASSERT_NE(nullptr, handle);
+    EXPECT_GE(DBFAddField(handle, "name", FTString, 10, 0), 0);
+    DBFClose(handle);
+
+    // An empty .cpg file must not hide the code page from the .dbf header.
+    auto cpgname = filename;
+    cpgname.replace_extension(".cpg");
+    ASSERT_TRUE(SetContents(cpgname, ""));
+
+    const auto reopened = DBFOpen(filename.string().c_str(), "rb");
+    ASSERT_NE(nullptr, reopened);
+    EXPECT_STREQ("LDID/87", DBFGetCodePage(reopened));
+    DBFClose(reopened);
+    fs::remove(filename);
+    fs::remove(cpgname);
+}
+
 static auto WriteDate(const fs::path &filename,
                       const std::unique_ptr<const SHPDate> &date) -> auto
 {
